@@ -9,7 +9,7 @@ A desktop arcade hub featuring **6 classic mini-games** built in C++ with [rayli
 - **6 playable games** accessible from a unified main menu
 - **In-session Stats screen** tracking last score, high score, and play count for each game
 - **Pause & Game Over overlays** (`ESC` or the top-right **Pause** / **Restart** / **Menu** buttons)
-- **Sound effects** loaded from `resources/` (gracefully disabled if audio files are missing)
+- **Sound effects** loaded from `resources/` (start, game over, score, win, wrong, click, pause, and per-game SFX) with a **Sound ON/OFF** toggle (`M` or bottom-left button on the Main Menu)
 
 ## Screenshots
 
@@ -44,7 +44,7 @@ A desktop arcade hub featuring **6 classic mini-games** built in C++ with [rayli
 .
 ├── Makefile               # Build configuration for Windows (MinGW/w64devkit) & Linux/macOS
 ├── main.code-workspace    # VS Code workspace configuration
-├── resources/             # MP3 sound effects (sfx_*.mp3)
+├── resources/             # Sound effects (MP3 & WAV)
 ├── screenshots/           # Program screenshots
 └── src/
     └── main.cpp           # Application entry point, menu, stats, and all 6 games

@@ -155,59 +155,90 @@ static bool Button(Rectangle r, const char* text) {
 // AudioPack
 struct AudioPack {
     bool enabled = false;
+    bool muted = false;
 
     Sound snake{}, pongball{}, flappy{}, tetris{}, start{}, gameover{};
+    Sound click{}, score{}, wrong{}, win{}, pause{};
 
-    bool HasCore() const {
-        return FileExists("resources/sfx_snake.mp3")
-            && FileExists("resources/sfx_pongball.mp3")
-            && FileExists("resources/sfx_flappy.mp3")
-            && FileExists("resources/sfx_tetris.mp3")
-            && FileExists("resources/sfx_start.mp3")
-            && FileExists("resources/sfx_gameover.mp3");
-    }
+    bool hasSnake = false, hasPongBall = false, hasFlappy = false;
+    bool hasTetris = false, hasStart = false, hasGameOver = false;
+    bool hasClick = false, hasScore = false, hasWrong = false;
+    bool hasWin = false, hasPause = false;
 
     void TryLoad() {
-        if (!HasCore()) { enabled = false; return; }
+        hasSnake    = FileExists("resources/sfx_snake.mp3");
+        hasPongBall = FileExists("resources/sfx_pongball.mp3");
+        hasFlappy   = FileExists("resources/sfx_flappy.mp3");
+        hasTetris   = FileExists("resources/sfx_tetris.mp3");
+        hasStart    = FileExists("resources/sfx_start.mp3");
+        hasGameOver = FileExists("resources/sfx_gameover.mp3");
+        hasClick    = FileExists("resources/sfx_click.wav");
+        hasScore    = FileExists("resources/sfx_score.wav");
+        hasWrong    = FileExists("resources/sfx_wrong.wav");
+        hasWin      = FileExists("resources/sfx_win.wav");
+        hasPause    = FileExists("resources/sfx_pause.wav");
+
+        bool any = hasSnake || hasPongBall || hasFlappy || hasTetris || hasStart || hasGameOver
+                || hasClick || hasScore || hasWrong || hasWin || hasPause;
+        if (!any) { enabled = false; return; }
+
         InitAudioDevice();
         enabled = true;
 
-        snake    = LoadSound("resources/sfx_snake.mp3");
-        pongball = LoadSound("resources/sfx_pongball.mp3");
-        flappy   = LoadSound("resources/sfx_flappy.mp3");
-        tetris   = LoadSound("resources/sfx_tetris.mp3");
-        start    = LoadSound("resources/sfx_start.mp3");
-        gameover = LoadSound("resources/sfx_gameover.mp3");
+        if (hasSnake)    snake    = LoadSound("resources/sfx_snake.mp3");
+        if (hasPongBall) pongball = LoadSound("resources/sfx_pongball.mp3");
+        if (hasFlappy)   flappy   = LoadSound("resources/sfx_flappy.mp3");
+        if (hasTetris)   tetris   = LoadSound("resources/sfx_tetris.mp3");
+        if (hasStart)    start    = LoadSound("resources/sfx_start.mp3");
+        if (hasGameOver) gameover = LoadSound("resources/sfx_gameover.mp3");
+        if (hasClick)    click    = LoadSound("resources/sfx_click.wav");
+        if (hasScore)    score    = LoadSound("resources/sfx_score.wav");
+        if (hasWrong)    wrong    = LoadSound("resources/sfx_wrong.wav");
+        if (hasWin)      win      = LoadSound("resources/sfx_win.wav");
+        if (hasPause)    pause    = LoadSound("resources/sfx_pause.wav");
     }
 
     void Unload() {
         if (!enabled) return;
-        UnloadSound(snake);
-        UnloadSound(pongball);
-        UnloadSound(flappy);
-        UnloadSound(tetris);
-        UnloadSound(start);
-        UnloadSound(gameover);
+        if (hasSnake)    UnloadSound(snake);
+        if (hasPongBall) UnloadSound(pongball);
+        if (hasFlappy)   UnloadSound(flappy);
+        if (hasTetris)   UnloadSound(tetris);
+        if (hasStart)    UnloadSound(start);
+        if (hasGameOver) UnloadSound(gameover);
+        if (hasClick)    UnloadSound(click);
+        if (hasScore)    UnloadSound(score);
+        if (hasWrong)    UnloadSound(wrong);
+        if (hasWin)      UnloadSound(win);
+        if (hasPause)    UnloadSound(pause);
         CloseAudioDevice();
         enabled = false;
     }
 
-    void Start()    { if (enabled) PlaySound(start); }
-    void GameOver() { if (enabled) PlaySound(gameover); }
+    void Play(const Sound& s, bool ok) const { if (enabled && !muted && ok) PlaySound(s); }
 
-    void Snake()    { if (enabled) PlaySound(snake); }
-    void PongBall() { if (enabled) PlaySound(pongball); }
-    void Flappy()   { if (enabled) PlaySound(flappy); }
-    void Tetris()   { if (enabled) PlaySound(tetris); }
+    void Start()    const { Play(start, hasStart); }
+    void GameOver() const { Play(gameover, hasGameOver); }
+
+    void Snake()    const { Play(snake, hasSnake); }
+    void PongBall() const { Play(pongball, hasPongBall); }
+    void Flappy()   const { Play(flappy, hasFlappy); }
+    void Tetris()   const { Play(tetris, hasTetris); }
+
+    void Click()    const { Play(click, hasClick); }
+    void Score()    const { Play(score, hasScore); }
+    void Wrong()    const { Play(wrong, hasWrong); }
+    void Win()      const { Play(win, hasWin); }
+    void Pause()    const { Play(pause, hasPause); }
 };
 
 // Overlay Menus
 enum class OverlayAction { CONTINUE, RESTART, MENU, STATS, QUIT };
 
-static OverlayAction PauseOverlay(const char* gameName) {
+static OverlayAction PauseOverlay(const char* gameName, const AudioPack& a) {
     while (true) {
         if (WindowShouldClose()) return OverlayAction::QUIT;
-        if (IsKeyPressed(KEY_ESCAPE)) return OverlayAction::CONTINUE;
+        if (IsKeyPressed(KEY_ESCAPE)) { a.Pause(); return OverlayAction::CONTINUE; }
 
         BeginDrawing();
         ClearBackground(Color{12,12,16,255});
@@ -221,16 +252,16 @@ static OverlayAction PauseOverlay(const char* gameName) {
         Rectangle b3{60, 380, 320, 55};
         Rectangle b4{60, 450, 320, 55};
 
-        if (Button(b1, "Continue"))      { EndDrawing(); return OverlayAction::CONTINUE; }
-        if (Button(b2, "Main Menu"))     { EndDrawing(); return OverlayAction::MENU; }
-        if (Button(b3, "Stats"))         { EndDrawing(); return OverlayAction::STATS; }
-        if (Button(b4, "Quit Program"))  { EndDrawing(); return OverlayAction::QUIT; }
+        if (Button(b1, "Continue"))      { a.Click(); EndDrawing(); return OverlayAction::CONTINUE; }
+        if (Button(b2, "Main Menu"))     { a.Click(); EndDrawing(); return OverlayAction::MENU; }
+        if (Button(b3, "Stats"))         { a.Click(); EndDrawing(); return OverlayAction::STATS; }
+        if (Button(b4, "Quit Program"))  { a.Click(); EndDrawing(); return OverlayAction::QUIT; }
 
         EndDrawing();
     }
 }
 
-static OverlayAction GameOverOverlay(const char* gameName, int score) {
+static OverlayAction GameOverOverlay(const char* gameName, int score, const AudioPack& a) {
     while (true) {
         if (WindowShouldClose()) return OverlayAction::QUIT;
 
@@ -248,10 +279,10 @@ static OverlayAction GameOverOverlay(const char* gameName, int score) {
         Rectangle b3{60, 430, 320, 55};
         Rectangle b4{60, 500, 320, 55};
 
-        if (Button(b1, "Restart"))       { EndDrawing(); return OverlayAction::RESTART; }
-        if (Button(b2, "Main Menu"))     { EndDrawing(); return OverlayAction::MENU; }
-        if (Button(b3, "Stats"))         { EndDrawing(); return OverlayAction::STATS; }
-        if (Button(b4, "Quit Program"))  { EndDrawing(); return OverlayAction::QUIT; }
+        if (Button(b1, "Restart"))       { a.Click(); EndDrawing(); return OverlayAction::RESTART; }
+        if (Button(b2, "Main Menu"))     { a.Click(); EndDrawing(); return OverlayAction::MENU; }
+        if (Button(b3, "Stats"))         { a.Click(); EndDrawing(); return OverlayAction::STATS; }
+        if (Button(b4, "Quit Program"))  { a.Click(); EndDrawing(); return OverlayAction::QUIT; }
 
         EndDrawing();
     }
@@ -345,8 +376,13 @@ struct SnakeGame {
 
         if (eating) {
             score += 10;
-            a.Snake();
-            SpawnFood();
+            if (body.size() >= (size_t)(GRID * GRID)) {
+                alive = false;
+                a.Win();
+            } else {
+                a.Score();
+                SpawnFood();
+            }
         } else body.pop_back();
     }
 
@@ -447,28 +483,28 @@ struct PongGame {
         // scoring + win check
         if (ball.x < -50) {
             rightScore++;
-            a.PongBall();
 
             if (rightScore >= WIN_SCORE) {
                 alive = false;
                 winner = 2;
-                a.GameOver();
+                a.Win();
                 return;
             }
-            ResetRound(a);
+            a.Score();
+            ResetRound(a, false);
         }
 
         if (ball.x > SCREEN_W + 50) {
             leftScore++;
-            a.PongBall();
 
             if (leftScore >= WIN_SCORE) {
                 alive = false;
                 winner = 1;
-                a.GameOver();
+                a.Win();
                 return;
             }
-            ResetRound(a);
+            a.Score();
+            ResetRound(a, false);
         }
     }
 
@@ -554,7 +590,7 @@ struct TetrisGame {
                 y++;
             }
         }
-        if (cleared > 0) { score += cleared * 100; a.Tetris(); }
+        if (cleared > 0) { score += cleared * 100; a.Score(); }
     }
 
     void LockPiece(AudioPack& a) {
@@ -732,7 +768,7 @@ struct FlappyGame {
             if (!p.scored && (p.x + pipeW) < birdX) {
                 p.scored = true;
                 score++;
-                a.Flappy();
+                a.Score();
             }
         }
 
@@ -814,12 +850,22 @@ struct HangmanGame {
 
             if (hit) {
                 guessed.push_back(c);
-                if (AllRevealed()) { score += 1; NextWord(a); }
+                if (AllRevealed()) {
+                    score += 1;
+                    a.Win();
+                    NextWord(a, false);
+                } else {
+                    a.Score();
+                }
             } else {
                 wrong.push_back(c);
                 wrongLeft--;
-                a.GameOver();
-                if (wrongLeft <= 0) alive = false;
+                if (wrongLeft <= 0) {
+                    alive = false;
+                    a.GameOver();
+                } else {
+                    a.Wrong();
+                }
             }
         }
     }
@@ -976,6 +1022,7 @@ struct Game2048 {
     void Input(AudioPack& a) {
         if (!alive) return;
 
+        int prevScore = score;
         bool moved = false;
         if (IsKeyPressed(KEY_LEFT) || IsKeyPressed(KEY_A))       moved = Move(-1,0);
         else if (IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_D)) moved = Move(1,0);
@@ -983,7 +1030,8 @@ struct Game2048 {
         else if (IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_S))  moved = Move(0,1);
 
         if (moved) {
-            a.Tetris();
+            if (score > prevScore) a.Score();
+            else a.Tetris();
             SpawnTile();
             if (!CanMove()) { alive = false; a.GameOver(); }
         }
@@ -1149,7 +1197,7 @@ int main() {
             bool clickPause   = (clicked && CheckCollisionPointRec(m, BTN_PAUSE)) || IsKeyPressed(KEY_ESCAPE);
             bool clickMenu    = clicked && CheckCollisionPointRec(m, BTN_MENU);
 
-            if (clickMenu) state = State::MENU;
+            if (clickMenu) { audio.Click(); state = State::MENU; }
 
             if (clickRestart) {
                 if (state == State::SNAKE)   { snake.Reset(audio); }
@@ -1161,6 +1209,7 @@ int main() {
             }
 
             if (clickPause) {
+                audio.Pause();
                 const char* name =
                     (state == State::SNAKE)   ? "Snake" :
                     (state == State::PONG)    ? "Pong" :
@@ -1168,7 +1217,7 @@ int main() {
                     (state == State::FLAPPY)  ? "Flappy" :
                     (state == State::HANGMAN) ? "Hangman" : "2048";
 
-                OverlayAction act = PauseOverlay(name);
+                OverlayAction act = PauseOverlay(name, audio);
                 if (act == OverlayAction::MENU) state = State::MENU;
                 else if (act == OverlayAction::STATS) { statsReturn = state; state = State::STATS; }
                 else if (act == OverlayAction::QUIT) break;
@@ -1181,7 +1230,7 @@ int main() {
             snake.Update(audio);
             if (!snake.alive) {
                 stats.RecordEnd(stats.snake, snake.score);
-                OverlayAction act = GameOverOverlay("Snake", snake.score);
+                OverlayAction act = GameOverOverlay("Snake", snake.score, audio);
                 if (act == OverlayAction::RESTART) { stats.snake.plays++; snake.Reset(audio); }
                 else if (act == OverlayAction::MENU) state = State::MENU;
                 else if (act == OverlayAction::STATS) { statsReturn = State::MENU; state = State::STATS; }
@@ -1196,7 +1245,7 @@ int main() {
                 int scoreForStats = pong.CurrentScoreValue();
                 stats.RecordEnd(stats.pong, scoreForStats);
 
-                OverlayAction act = GameOverOverlay(pong.WinnerText(), scoreForStats);
+                OverlayAction act = GameOverOverlay(pong.WinnerText(), scoreForStats, audio);
                 if (act == OverlayAction::RESTART) { stats.pong.plays++; pong.ResetAll(audio); }
                 else if (act == OverlayAction::MENU) state = State::MENU;
                 else if (act == OverlayAction::STATS) { statsReturn = State::MENU; state = State::STATS; }
@@ -1208,7 +1257,7 @@ int main() {
             tetris.Update(audio);
             if (!tetris.alive) {
                 stats.RecordEnd(stats.tetris, tetris.score);
-                OverlayAction act = GameOverOverlay("Tetris", tetris.score);
+                OverlayAction act = GameOverOverlay("Tetris", tetris.score, audio);
                 if (act == OverlayAction::RESTART) { stats.tetris.plays++; tetris.Reset(audio); }
                 else if (act == OverlayAction::MENU) state = State::MENU;
                 else if (act == OverlayAction::STATS) { statsReturn = State::MENU; state = State::STATS; }
@@ -1220,7 +1269,7 @@ int main() {
             flappy.Update(audio);
             if (!flappy.alive) {
                 stats.RecordEnd(stats.flappy, flappy.score);
-                OverlayAction act = GameOverOverlay("Flappy", flappy.score);
+                OverlayAction act = GameOverOverlay("Flappy", flappy.score, audio);
                 if (act == OverlayAction::RESTART) { stats.flappy.plays++; flappy.Reset(audio); }
                 else if (act == OverlayAction::MENU) state = State::MENU;
                 else if (act == OverlayAction::STATS) { statsReturn = State::MENU; state = State::STATS; }
@@ -1232,7 +1281,7 @@ int main() {
             hangman.Update(audio);
             if (!hangman.alive) {
                 stats.RecordEnd(stats.hangman, hangman.score);
-                OverlayAction act = GameOverOverlay("Hangman", hangman.score);
+                OverlayAction act = GameOverOverlay("Hangman", hangman.score, audio);
                 if (act == OverlayAction::RESTART) { stats.hangman.plays++; hangman.Reset(audio); }
                 else if (act == OverlayAction::MENU) state = State::MENU;
                 else if (act == OverlayAction::STATS) { statsReturn = State::MENU; state = State::STATS; }
@@ -1244,7 +1293,7 @@ int main() {
             g2048.Update(audio);
             if (!g2048.alive) {
                 stats.RecordEnd(stats.g2048, g2048.score);
-                OverlayAction act = GameOverOverlay("2048", g2048.score);
+                OverlayAction act = GameOverOverlay("2048", g2048.score, audio);
                 if (act == OverlayAction::RESTART) { stats.g2048.plays++; g2048.Reset(audio); }
                 else if (act == OverlayAction::MENU) state = State::MENU;
                 else if (act == OverlayAction::STATS) { statsReturn = State::MENU; state = State::STATS; }
@@ -1256,6 +1305,11 @@ int main() {
         BeginDrawing();
 
         if (state == State::MENU) {
+            if (audio.enabled && IsKeyPressed(KEY_M)) {
+                audio.muted = !audio.muted;
+                if (!audio.muted) audio.Click();
+            }
+
             ClearBackground(Color{5, 10, 7, 255});
 
             DrawRectangle(0, 0, SCREEN_W, 135, Color{8, 16, 11, 255});
@@ -1294,15 +1348,21 @@ int main() {
             }
 
             if (MatrixButton({startX, startY + 3*(btnH+gapY), btnW, btnH}, "View Stats", Color{80,220,220,255})) {
-                statsReturn = State::MENU; state = State::STATS;
+                audio.Click(); statsReturn = State::MENU; state = State::STATS;
             }
             if (MatrixButton({startX + (btnW+gapX), startY + 3*(btnH+gapY), btnW, btnH}, "Quit", Color{220, 38, 38, 255})) {
+                audio.Click();
                 EndDrawing();
                 break;
             }
 
             if (audio.enabled) {
-                DrawText("SOUND: ON", 20, SCREEN_H - 30, 18, Color{120, 255, 160, 255});
+                Rectangle sndRect{16, SCREEN_H - 42.0f, 175, 30};
+                const char* sndLabel = audio.muted ? "SOUND: OFF (M)" : "SOUND: ON (M)";
+                if (UiButton(sndRect, sndLabel)) {
+                    audio.muted = !audio.muted;
+                    if (!audio.muted) audio.Click();
+                }
             }
         }
         else {
@@ -1321,9 +1381,9 @@ int main() {
                 Rectangle bBackGame{60, 580, 260, 55};
                 Rectangle bBackMenu{340, 580, 260, 55};
 
-                if (Button(bBackMenu, "Back to Menu")) state = State::MENU;
+                if (Button(bBackMenu, "Back to Menu")) { audio.Click(); state = State::MENU; }
                 if (backToGameAllowed) {
-                    if (Button(bBackGame, "Back to Game")) state = statsReturn;
+                    if (Button(bBackGame, "Back to Game")) { audio.Click(); state = statsReturn; }
                 } else {
                     DrawRectangleRec(bBackGame, Color{35,35,45,255});
                     DrawRectangleLinesEx(bBackGame, 2, Color{70,70,90,255});
