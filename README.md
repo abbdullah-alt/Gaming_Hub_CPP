@@ -11,6 +11,22 @@ A desktop arcade hub featuring **6 classic mini-games** built in C++ with [rayli
 - **Pause & Game Over overlays** (`ESC` or the top-right **Pause** / **Restart** / **Menu** buttons)
 - **Sound effects** loaded from `resources/` (gracefully disabled if audio files are missing)
 
+## Screenshots
+
+### Main Menu
+
+![Main Menu](screenshots/menu.png)
+
+### Gameplay
+
+| Snake | Tetris |
+| :---: | :---: |
+| ![Snake](screenshots/snake.png) | ![Tetris](screenshots/tetris.png) |
+
+| Flappy | 2048 |
+| :---: | :---: |
+| ![Flappy](screenshots/flappy.png) | ![2048](screenshots/2048.png) |
+
 ## Games & Controls
 
 | Game | Description | Controls |
@@ -29,6 +45,7 @@ A desktop arcade hub featuring **6 classic mini-games** built in C++ with [rayli
 ├── Makefile               # Build configuration for Windows (MinGW/w64devkit) & Linux/macOS
 ├── main.code-workspace    # VS Code workspace configuration
 ├── resources/             # MP3 sound effects (sfx_*.mp3)
+├── screenshots/           # Program screenshots
 └── src/
     └── main.cpp           # Application entry point, menu, stats, and all 6 games
 ```
