@@ -5,8 +5,7 @@
 #include <string>
 #include <algorithm>
 #include <array>
-#include <cctype>
-#include <utility> // ✅ for std::pair
+#include <utility> // for std::pair
 
 // Screen settings
 static const int SCREEN_W = 1000;
@@ -23,8 +22,8 @@ static bool UiButton(Rectangle r, const char* text) {
     Vector2 m = GetMousePosition();
     bool hover = CheckCollisionPointRec(m, r);
 
-    Color fill   = hover ? (Color){70,70,90,255} : (Color){50,50,70,255};
-    Color border = hover ? (Color){180,180,210,255} : (Color){120,120,150,255};
+    Color fill   = hover ? Color{70,70,90,255} : Color{50,50,70,255};
+    Color border = hover ? Color{180,180,210,255} : Color{120,120,150,255};
 
     DrawRectangleRec(r, fill);
     DrawRectangleLinesEx(r, 2, border);
@@ -55,26 +54,26 @@ static void DrawInGameTopButtons(bool showRestart, bool showPause, bool showMenu
 // NOTE: if highScore < 0, the "High" box will NOT be drawn
 static void DrawRightPanel(const char* gameName, int score, int highScore,
                            const std::vector<std::string>& controls) {
-    DrawRectangle(PANEL_X, PANEL_Y, PANEL_W, PANEL_H, (Color){18,18,24,255});
-    DrawRectangleLinesEx((Rectangle){(float)PANEL_X, (float)PANEL_Y, (float)PANEL_W, (float)PANEL_H}, 2,
-                         (Color){90,90,120,255});
+    DrawRectangle(PANEL_X, PANEL_Y, PANEL_W, PANEL_H, Color{18,18,24,255});
+    DrawRectangleLinesEx(Rectangle{(float)PANEL_X, (float)PANEL_Y, (float)PANEL_W, (float)PANEL_H}, 2,
+                         Color{90,90,120,255});
 
     DrawText(gameName, PANEL_X + 18, PANEL_Y + 18, 26, RAYWHITE);
 
-    DrawText("Score", PANEL_X + 18, PANEL_Y + 60, 18, (Color){200,200,220,255});
+    DrawText("Score", PANEL_X + 18, PANEL_Y + 60, 18, Color{200,200,220,255});
     DrawText(TextFormat("%d", score), PANEL_X + 18, PANEL_Y + 85, 34, RAYWHITE);
 
     if (highScore >= 0) {
-        DrawText("High", PANEL_X + 180, PANEL_Y + 60, 18, (Color){200,200,220,255});
+        DrawText("High", PANEL_X + 180, PANEL_Y + 60, 18, Color{200,200,220,255});
         DrawText(TextFormat("%d", highScore), PANEL_X + 180, PANEL_Y + 85, 34, RAYWHITE);
     }
 
-    DrawRectangle(PANEL_X + 18, PANEL_Y + 135, PANEL_W - 36, 2, (Color){90,90,120,255});
-    DrawText("Controls", PANEL_X + 18, PANEL_Y + 150, 20, (Color){200,200,220,255});
+    DrawRectangle(PANEL_X + 18, PANEL_Y + 135, PANEL_W - 36, 2, Color{90,90,120,255});
+    DrawText("Controls", PANEL_X + 18, PANEL_Y + 150, 20, Color{200,200,220,255});
 
     int y = PANEL_Y + 185;
     for (const auto& line : controls) {
-        DrawText(line.c_str(), PANEL_X + 22, y, 18, (Color){220,220,235,255});
+        DrawText(line.c_str(), PANEL_X + 22, y, 18, Color{220,220,235,255});
         y += 26;
         if (y > PANEL_Y + PANEL_H - 20) break;
     }
@@ -82,9 +81,9 @@ static void DrawRightPanel(const char* gameName, int score, int highScore,
 
 // Top bars
 static void DrawTopBar(const char* title, const char* hintLeft) {
-    DrawRectangle(0, 0, SCREEN_W, 60, (Color){20, 20, 25, 255});
+    DrawRectangle(0, 0, SCREEN_W, 60, Color{20, 20, 25, 255});
     DrawText(title, 20, 16, 26, RAYWHITE);
-    DrawText(hintLeft, 20, 40, 16, (Color){200, 200, 200, 255});
+    DrawText(hintLeft, 20, 40, 16, Color{200, 200, 200, 255});
 }
 
 
@@ -96,18 +95,18 @@ static void DrawTopBarPongFlappyCentered(
     int highScore,
     const std::vector<std::string>& controls
 ) {
-    DrawRectangle(0, 0, SCREEN_W, 60, (Color){20, 20, 25, 255});
+    DrawRectangle(0, 0, SCREEN_W, 60, Color{20, 20, 25, 255});
     DrawText(title, 20, 16, 26, RAYWHITE);
 
     const char* scoreTxt = TextFormat("Score: %d   High: %d", score, highScore);
     int sw = MeasureText(scoreTxt, 20);
-    DrawText(scoreTxt, (SCREEN_W - sw)/2, 12, 20, (Color){230,230,235,255});
+    DrawText(scoreTxt, (SCREEN_W - sw)/2, 12, 20, Color{230,230,235,255});
 
     int font = 16;
     int y = 34;
     for (const auto& s : controls) {
         int cw = MeasureText(s.c_str(), font);
-        DrawText(s.c_str(), (SCREEN_W - cw)/2, y, font, (Color){200,200,210,255});
+        DrawText(s.c_str(), (SCREEN_W - cw)/2, y, font, Color{200,200,210,255});
         y += 18;
         if (y > 56) break;
     }
@@ -117,14 +116,14 @@ static void DrawTopBarPongCenteredNoScore(
     const char* title,
     const std::vector<std::string>& controls
 ) {
-    DrawRectangle(0, 0, SCREEN_W, 60, (Color){20, 20, 25, 255});
+    DrawRectangle(0, 0, SCREEN_W, 60, Color{20, 20, 25, 255});
     DrawText(title, 20, 16, 26, RAYWHITE);
 
     int font = 18;
     int y = 18;
     for (const auto& s : controls) {
         int cw = MeasureText(s.c_str(), font);
-        DrawText(s.c_str(), (SCREEN_W - cw)/2, y, font, (Color){230,230,235,255});
+        DrawText(s.c_str(), (SCREEN_W - cw)/2, y, font, Color{230,230,235,255});
         y += 20;
         if (y > 40) break;
     }
@@ -146,8 +145,8 @@ static float ClampF(float v, float mn, float mx) { return (v < mn) ? mn : (v > m
 static bool Button(Rectangle r, const char* text) {
     Vector2 m = GetMousePosition();
     bool hover = CheckCollisionPointRec(m, r);
-    DrawRectangleRec(r, hover ? (Color){70,70,90,255} : (Color){50,50,70,255});
-    DrawRectangleLinesEx(r, 2, (Color){120,120,150,255});
+    DrawRectangleRec(r, hover ? Color{70,70,90,255} : Color{50,50,70,255});
+    DrawRectangleLinesEx(r, 2, Color{120,120,150,255});
     int tw = MeasureText(text, 20);
     DrawText(text, (int)(r.x + (r.width - tw)/2), (int)(r.y + (r.height - 20)/2), 20, RAYWHITE);
     return hover && IsMouseButtonPressed(MOUSE_LEFT_BUTTON);
@@ -160,12 +159,12 @@ struct AudioPack {
     Sound snake{}, pongball{}, flappy{}, tetris{}, start{}, gameover{};
 
     bool HasCore() const {
-        return FileExists("resources/sfx_snake.wav")
-            && FileExists("resources/sfx_pongball.wav")
-            && FileExists("resources/sfx_flappy.wav")
-            && FileExists("resources/sfx_tetris.wav")
-            && FileExists("resources/sfx_start.wav")
-            && FileExists("resources/sfx_gameover.wav");
+        return FileExists("resources/sfx_snake.mp3")
+            && FileExists("resources/sfx_pongball.mp3")
+            && FileExists("resources/sfx_flappy.mp3")
+            && FileExists("resources/sfx_tetris.mp3")
+            && FileExists("resources/sfx_start.mp3")
+            && FileExists("resources/sfx_gameover.mp3");
     }
 
     void TryLoad() {
@@ -173,12 +172,12 @@ struct AudioPack {
         InitAudioDevice();
         enabled = true;
 
-        snake    = LoadSound("resources/sfx_snake.wav");
-        pongball = LoadSound("resources/sfx_pongball.wav");
-        flappy   = LoadSound("resources/sfx_flappy.wav");
-        tetris   = LoadSound("resources/sfx_tetris.wav");
-        start    = LoadSound("resources/sfx_start.wav");
-        gameover = LoadSound("resources/sfx_gameover.wav");
+        snake    = LoadSound("resources/sfx_snake.mp3");
+        pongball = LoadSound("resources/sfx_pongball.mp3");
+        flappy   = LoadSound("resources/sfx_flappy.mp3");
+        tetris   = LoadSound("resources/sfx_tetris.mp3");
+        start    = LoadSound("resources/sfx_start.mp3");
+        gameover = LoadSound("resources/sfx_gameover.mp3");
     }
 
     void Unload() {
@@ -190,6 +189,7 @@ struct AudioPack {
         UnloadSound(start);
         UnloadSound(gameover);
         CloseAudioDevice();
+        enabled = false;
     }
 
     void Start()    { if (enabled) PlaySound(start); }
@@ -207,13 +207,14 @@ enum class OverlayAction { CONTINUE, RESTART, MENU, STATS, QUIT };
 static OverlayAction PauseOverlay(const char* gameName) {
     while (true) {
         if (WindowShouldClose()) return OverlayAction::QUIT;
+        if (IsKeyPressed(KEY_ESCAPE)) return OverlayAction::CONTINUE;
 
         BeginDrawing();
-        ClearBackground((Color){12,12,16,255});
-        DrawRectangle(0, 0, SCREEN_W, SCREEN_H, (Color){0,0,0,180});
+        ClearBackground(Color{12,12,16,255});
+        DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Color{0,0,0,180});
 
         DrawText(TextFormat("%s - Paused", gameName), 60, 120, 36, RAYWHITE);
-        DrawText("Choose an option:", 60, 170, 20, (Color){220,220,220,255});
+        DrawText("Choose an option:", 60, 170, 20, Color{220,220,220,255});
 
         Rectangle b1{60, 240, 320, 55};
         Rectangle b2{60, 310, 320, 55};
@@ -234,13 +235,13 @@ static OverlayAction GameOverOverlay(const char* gameName, int score) {
         if (WindowShouldClose()) return OverlayAction::QUIT;
 
         BeginDrawing();
-        ClearBackground((Color){12,12,16,255});
-        DrawRectangle(0, 0, SCREEN_W, SCREEN_H, (Color){0,0,0,190});
+        ClearBackground(Color{12,12,16,255});
+        DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Color{0,0,0,190});
 
         DrawText(TextFormat("%s", gameName), 60, 110, 36, RAYWHITE);
-        DrawText("GAME OVER", 60, 150, 32, (Color){240,210,120,255});
-        DrawText(TextFormat("Score: %d", score), 60, 195, 24, (Color){230,230,230,255});
-        DrawText("Choose an option:", 60, 235, 20, (Color){220,220,220,255});
+        DrawText("GAME OVER", 60, 150, 32, Color{240,210,120,255});
+        DrawText(TextFormat("Score: %d", score), 60, 195, 24, Color{230,230,230,255});
+        DrawText("Choose an option:", 60, 235, 20, Color{220,220,220,255});
 
         Rectangle b1{60, 290, 320, 55};
         Rectangle b2{60, 360, 320, 55};
@@ -267,6 +268,7 @@ struct SnakeGame {
 
     std::deque<Vector2> body;
     Dir dir = RIGHT;
+    Dir nextDir = RIGHT;
     Vector2 food{};
     bool alive = true;
     int score = 0;
@@ -274,19 +276,21 @@ struct SnakeGame {
     float tick = 0.0f;
     float tickRate = 0.10f;
 
-    void Reset(AudioPack& a) {
+    void Reset(AudioPack& a, bool playSound = true) {
         body.clear();
         body.push_back({GRID/2.0f, GRID/2.0f});
         body.push_back({GRID/2.0f - 1, GRID/2.0f});
         dir = RIGHT;
+        nextDir = RIGHT;
         alive = true;
         score = 0;
         tick = 0.0f;
         SpawnFood();
-        a.Start();
+        if (playSound) a.Start();
     }
 
     void SpawnFood() {
+        if (body.size() >= (size_t)(GRID * GRID)) { alive = false; return; }
         while (true) {
             int fx = GetRandomValue(0, GRID-1);
             int fy = GetRandomValue(0, GRID-1);
@@ -298,14 +302,14 @@ struct SnakeGame {
 
     void Input(AudioPack &a) {
         if (!alive) return;
-        Dir old = dir;
+        Dir old = nextDir;
 
-        if (IsKeyPressed(KEY_W) || IsKeyPressed(KEY_UP))    { if (dir != DOWN)  dir = UP; }
-        if (IsKeyPressed(KEY_S) || IsKeyPressed(KEY_DOWN))  { if (dir != UP)    dir = DOWN; }
-        if (IsKeyPressed(KEY_A) || IsKeyPressed(KEY_LEFT))  { if (dir != RIGHT) dir = LEFT; }
-        if (IsKeyPressed(KEY_D) || IsKeyPressed(KEY_RIGHT)) { if (dir != LEFT)  dir = RIGHT; }
+        if (IsKeyPressed(KEY_W) || IsKeyPressed(KEY_UP))         { if (dir != DOWN)  nextDir = UP; }
+        else if (IsKeyPressed(KEY_S) || IsKeyPressed(KEY_DOWN))  { if (dir != UP)    nextDir = DOWN; }
+        else if (IsKeyPressed(KEY_A) || IsKeyPressed(KEY_LEFT))  { if (dir != RIGHT) nextDir = LEFT; }
+        else if (IsKeyPressed(KEY_D) || IsKeyPressed(KEY_RIGHT)) { if (dir != LEFT)  nextDir = RIGHT; }
 
-        if (dir != old) a.Snake();
+        if (nextDir != old) a.Snake();
     }
 
     void Update(AudioPack &a) {
@@ -314,6 +318,8 @@ struct SnakeGame {
         tick += GetFrameTime();
         if (tick < tickRate) return;
         tick = 0.0f;
+
+        dir = nextDir;
 
         Vector2 head = body.front();
         Vector2 next = head;
@@ -324,11 +330,20 @@ struct SnakeGame {
         if (dir == RIGHT) next.x += 1;
 
         if (next.x < 0 || next.x >= GRID || next.y < 0 || next.y >= GRID) { alive = false; a.GameOver(); return; }
-        for (auto &p : body) if ((int)p.x == (int)next.x && (int)p.y == (int)next.y) { alive = false; a.GameOver(); return; }
+
+        bool eating = ((int)next.x == (int)food.x && (int)next.y == (int)food.y);
+        size_t checkLimit = eating ? body.size() : (body.size() - 1);
+        for (size_t i = 0; i < checkLimit; i++) {
+            if ((int)body[i].x == (int)next.x && (int)body[i].y == (int)next.y) {
+                alive = false;
+                a.GameOver();
+                return;
+            }
+        }
 
         body.push_front(next);
 
-        if ((int)next.x == (int)food.x && (int)next.y == (int)food.y) {
+        if (eating) {
             score += 10;
             a.Snake();
             SpawnFood();
@@ -340,14 +355,14 @@ struct SnakeGame {
         DrawInGameTopButtons(true, true, true);
 
         int boardW = GRID * CELL, boardH = GRID * CELL;
-        DrawRectangle(BOARD_X - 2, BOARD_Y - 2, boardW + 4, boardH + 4, (Color){80,80,100,255});
-        DrawRectangle(BOARD_X, BOARD_Y, boardW, boardH, (Color){15,15,18,255});
+        DrawRectangle(BOARD_X - 2, BOARD_Y - 2, boardW + 4, boardH + 4, Color{80,80,100,255});
+        DrawRectangle(BOARD_X, BOARD_Y, boardW, boardH, Color{15,15,18,255});
 
-        DrawRectangle(BOARD_X + (int)food.x*CELL, BOARD_Y + (int)food.y*CELL, CELL, CELL, (Color){220,80,80,255});
+        DrawRectangle(BOARD_X + (int)food.x*CELL, BOARD_Y + (int)food.y*CELL, CELL, CELL, Color{220,80,80,255});
 
         bool first = true;
         for (auto &p : body) {
-            Color c = first ? (Color){80,200,120,255} : (Color){60,160,100,255};
+            Color c = first ? Color{80,200,120,255} : Color{60,160,100,255};
             first = false;
             DrawRectangle(BOARD_X + (int)p.x*CELL, BOARD_Y + (int)p.y*CELL, CELL, CELL, c);
         }
@@ -374,18 +389,18 @@ struct PongGame {
     bool alive = true;
     int winner = 0; // 1=Left, 2=Right
 
-    void ResetRound(AudioPack& a) {
+    void ResetRound(AudioPack& a, bool playSound = true) {
         leftPaddle.y = 300; rightPaddle.y = 300;
         ball = {SCREEN_W/2.0f, SCREEN_H/2.0f};
         vel = {(GetRandomValue(0,1) ? 420.0f : -420.0f), (float)GetRandomValue(-240,240)};
-        a.Start();
+        if (playSound) a.Start();
     }
 
-    void ResetAll(AudioPack& a) {
+    void ResetAll(AudioPack& a, bool playSound = true) {
         leftScore = rightScore = 0;
         alive = true;
         winner = 0;
-        ResetRound(a);
+        ResetRound(a, playSound);
     }
 
     int CurrentScoreValue() const { return (leftScore > rightScore) ? leftScore : rightScore; }
@@ -417,13 +432,15 @@ struct PongGame {
 
         Rectangle ballRec{ball.x - ballR, ball.y - ballR, ballR*2, ballR*2};
         if (CheckCollisionRecs(ballRec, leftPaddle) && vel.x < 0) {
-            vel.x *= -1.05f;
-            vel.y += (ball.y - (leftPaddle.y + leftPaddle.height/2)) * 5.0f;
+            ball.x = leftPaddle.x + leftPaddle.width + ballR;
+            vel.x = ClampF(vel.x * -1.05f, -900.0f, 900.0f);
+            vel.y = ClampF(vel.y + (ball.y - (leftPaddle.y + leftPaddle.height/2)) * 5.0f, -550.0f, 550.0f);
             a.PongBall();
         }
         if (CheckCollisionRecs(ballRec, rightPaddle) && vel.x > 0) {
-            vel.x *= -1.05f;
-            vel.y += (ball.y - (rightPaddle.y + rightPaddle.height/2)) * 5.0f;
+            ball.x = rightPaddle.x - ballR;
+            vel.x = ClampF(vel.x * -1.05f, -900.0f, 900.0f);
+            vel.y = ClampF(vel.y + (ball.y - (rightPaddle.y + rightPaddle.height/2)) * 5.0f, -550.0f, 550.0f);
             a.PongBall();
         }
 
@@ -459,10 +476,10 @@ struct PongGame {
         DrawTopBarPongCenteredNoScore("Pong", { "W/S = Left   |   Up/Down = Right   |   First to 10 wins" });
         DrawInGameTopButtons(true, true, true);
 
-        for (int y = 80; y < SCREEN_H; y += 20) DrawRectangle(SCREEN_W/2 - 2, y, 4, 10, (Color){80,80,100,255});
+        for (int y = 80; y < SCREEN_H; y += 20) DrawRectangle(SCREEN_W/2 - 2, y, 4, 10, Color{80,80,100,255});
         DrawRectangleRec(leftPaddle, RAYWHITE);
         DrawRectangleRec(rightPaddle, RAYWHITE);
-        DrawCircleV(ball, ballR, (Color){230,210,90,255});
+        DrawCircleV(ball, ballR, Color{230,210,90,255});
 
         DrawText(TextFormat("%d", leftScore),  SCREEN_W/2 - 90, 110, 50, RAYWHITE);
         DrawText(TextFormat("%d", rightScore), SCREEN_W/2 + 60, 110, 50, RAYWHITE);
@@ -489,18 +506,20 @@ struct TetrisGame {
     };
 
     Color colors[8] = {
-        (Color){0,0,0,0},
-        (Color){80,220,220,255},
-        (Color){240,220,80,255},
-        (Color){200,80,220,255},
-        (Color){80,220,120,255},
-        (Color){220,80,80,255},
-        (Color){80,120,220,255},
-        (Color){240,140,60,255}
+        Color{0,0,0,0},
+        Color{80,220,220,255},
+        Color{240,220,80,255},
+        Color{200,80,220,255},
+        Color{80,220,120,255},
+        Color{220,80,80,255},
+        Color{80,120,220,255},
+        Color{240,140,60,255}
     };
 
+    static constexpr float SOFT_DROP_RATE = 0.05f;
     int curType = 0, curRot = 0, curX = 3, curY = 0;
     float fallT = 0.0f, fallEvery = 0.45f;
+    float softDropT = 0.0f;
     int score = 0;
     bool alive = true;
 
@@ -549,14 +568,15 @@ struct TetrisGame {
         Spawn(a);
     }
 
-    void Reset(AudioPack& a) {
+    void Reset(AudioPack& a, bool playSound = true) {
         ClearBoard();
         score = 0;
         alive = true;
         fallT = 0.0f;
         fallEvery = 0.45f;
+        softDropT = 0.0f;
         Spawn(a);
-        a.Start();
+        if (playSound) a.Start();
     }
 
     void Input(AudioPack& a) {
@@ -570,17 +590,25 @@ struct TetrisGame {
             if (CanPlace(curType, nr, curX, curY)) { curRot = nr; a.Tetris(); }
             else if (CanPlace(curType, nr, curX-1, curY)) { curX--; curRot = nr; a.Tetris(); }
             else if (CanPlace(curType, nr, curX+1, curY)) { curX++; curRot = nr; a.Tetris(); }
+            else if (CanPlace(curType, nr, curX-2, curY)) { curX -= 2; curRot = nr; a.Tetris(); }
+            else if (CanPlace(curType, nr, curX+2, curY)) { curX += 2; curRot = nr; a.Tetris(); }
         }
 
         if (IsKeyDown(KEY_S) || IsKeyDown(KEY_DOWN)) {
-            if (CanPlace(curType, curRot, curX, curY+1)) curY++;
-            else LockPiece(a);
+            softDropT += GetFrameTime();
+            if (softDropT >= SOFT_DROP_RATE) {
+                softDropT = 0.0f;
+                fallT = 0.0f;
+                if (CanPlace(curType, curRot, curX, curY+1)) curY++;
+                else LockPiece(a);
+            }
+        } else {
+            softDropT = 0.0f;
         }
 
         if (IsKeyPressed(KEY_SPACE)) {
             while (CanPlace(curType, curRot, curX, curY+1)) curY++;
             LockPiece(a);
-            a.Tetris();
         }
     }
 
@@ -598,15 +626,15 @@ struct TetrisGame {
         int px = X0 + gx*CELL;
         int py = Y0 + gy*CELL;
         DrawRectangle(px, py, CELL, CELL, c);
-        DrawRectangleLines(px, py, CELL, CELL, (Color){20,20,30,255});
+        DrawRectangleLines(px, py, CELL, CELL, Color{20,20,30,255});
     }
 
     void Draw(int highScore) const {
         DrawTopBar("Tetris", "Move/Rotate with keys");
         DrawInGameTopButtons(true, true, true);
 
-        DrawRectangle(X0-6, Y0-6, W*CELL + 12, H*CELL + 12, (Color){80,80,100,255});
-        DrawRectangle(X0, Y0, W*CELL, H*CELL, (Color){15,15,18,255});
+        DrawRectangle(X0-6, Y0-6, W*CELL + 12, H*CELL + 12, Color{80,80,100,255});
+        DrawRectangle(X0, Y0, W*CELL, H*CELL, Color{15,15,18,255});
 
         for (int y=0;y<H;y++) for (int x=0;x<W;x++) {
             int v = board[y][x];
@@ -644,11 +672,11 @@ struct FlappyGame {
     bool alive = true;
     std::vector<Pipe> pipes;
 
-    void Reset(AudioPack& a) {
+    void Reset(AudioPack& a, bool playSound = true) {
         birdY = 320; birdV = 0;
         score = 0; alive = true;
         pipes.clear(); spawnT = 0;
-        a.Start();
+        if (playSound) a.Start();
     }
 
     void SpawnPipe() {
@@ -674,11 +702,12 @@ struct FlappyGame {
         birdV += gravity * dt;
         birdY += birdV * dt;
 
-        if (birdY < 40) { birdY = 40; birdV = 0; }
+        if (birdY < 76.0f) { birdY = 76.0f; birdV = 0; }
         if (birdY > groundY - 20) {
             birdY = groundY - 20;
             alive = false;
             a.GameOver();
+            return;
         }
 
         spawnT += dt;
@@ -715,22 +744,22 @@ struct FlappyGame {
         DrawTopBarPongFlappyCentered("Flappy", score, highScore, { "Space / W / Up = Flap" });
         DrawInGameTopButtons(true, true, true);
 
-        DrawRectangle(0, 60, SCREEN_W, SCREEN_H-60, (Color){14,16,26,255});
-        DrawRectangle(0, (int)groundY, SCREEN_W, SCREEN_H-(int)groundY, (Color){30,30,40,255});
-        DrawRectangle(0, (int)groundY, SCREEN_W, 6, (Color){60,60,80,255});
+        DrawRectangle(0, 60, SCREEN_W, SCREEN_H-60, Color{14,16,26,255});
+        DrawRectangle(0, (int)groundY, SCREEN_W, SCREEN_H-(int)groundY, Color{30,30,40,255});
+        DrawRectangle(0, (int)groundY, SCREEN_W, 6, Color{60,60,80,255});
 
         for (auto &p : pipes) {
             float topH = (p.gapY - gapH/2) - 60;
             float botY = (p.gapY + gapH/2);
             float botH = groundY - botY;
 
-            DrawRectangle((int)p.x, 60, (int)pipeW, (int)topH, (Color){80,200,120,255});
-            DrawRectangle((int)p.x, (int)botY, (int)pipeW, (int)botH, (Color){80,200,120,255});
-            DrawRectangleLines((int)p.x, 60, (int)pipeW, (int)topH, (Color){40,120,70,255});
-            DrawRectangleLines((int)p.x, (int)botY, (int)pipeW, (int)botH, (Color){40,120,70,255});
+            DrawRectangle((int)p.x, 60, (int)pipeW, (int)topH, Color{80,200,120,255});
+            DrawRectangle((int)p.x, (int)botY, (int)pipeW, (int)botH, Color{80,200,120,255});
+            DrawRectangleLines((int)p.x, 60, (int)pipeW, (int)topH, Color{40,120,70,255});
+            DrawRectangleLines((int)p.x, (int)botY, (int)pipeW, (int)botH, Color{40,120,70,255});
         }
 
-        Color birdC = alive ? (Color){240,210,80,255} : (Color){220,120,120,255};
+        Color birdC = alive ? Color{240,210,80,255} : Color{220,120,120,255};
         DrawCircle((int)birdX, (int)birdY, 16, birdC);
         DrawCircle((int)birdX + 6, (int)birdY - 6, 3, RAYWHITE);
     }
@@ -746,16 +775,25 @@ struct HangmanGame {
     std::vector<char> guessed;
     std::vector<char> wrong;
 
-    void Reset(AudioPack& a) {
-        static std::vector<std::string> words = {
+    void NextWord(AudioPack& a, bool playSound = true) {
+        static const std::vector<std::string> words = {
             "RAYLIB","GAMING","PYTHON","COMPUTER","PROGRAM","HANGMAN","TETRIS","FLAPPY","SNAKE","PUZZLE","KEYBOARD","WINDOW"
         };
-        word = words[(int)GetRandomValue(0, (int)words.size()-1)];
+        std::string next;
+        do {
+            next = words[(int)GetRandomValue(0, (int)words.size()-1)];
+        } while (words.size() > 1 && next == word);
+        word = next;
         guessed.clear();
         wrong.clear();
         wrongLeft = 6;
         alive = true;
-        a.Start();
+        if (playSound) a.Start();
+    }
+
+    void Reset(AudioPack& a, bool playSound = true) {
+        score = 0;
+        NextWord(a, playSound);
     }
 
     bool IsGuessed(char c) const { for (char g : guessed) if (g == c) return true; return false; }
@@ -776,7 +814,7 @@ struct HangmanGame {
 
             if (hit) {
                 guessed.push_back(c);
-                if (AllRevealed()) { score += 1; Reset(a); }
+                if (AllRevealed()) { score += 1; NextWord(a); }
             } else {
                 wrong.push_back(c);
                 wrongLeft--;
@@ -803,10 +841,10 @@ struct HangmanGame {
     }
 
     void Draw(int highScore) const {
-        DrawTopBar("Hangman", "Type letters (P/M removed)");
+        DrawTopBar("Hangman", "Type A-Z to guess the word");
         DrawInGameTopButtons(true, true, true);
 
-        DrawRectangle(0, 60, 650, SCREEN_H-60, (Color){14,14,18,255});
+        DrawRectangle(0, 60, 650, SCREEN_H-60, Color{14,14,18,255});
 
         int stage = 6 - wrongLeft;
         DrawHangmanFigure(120, 130, stage);
@@ -816,14 +854,14 @@ struct HangmanGame {
             shown += (IsGuessed(c) ? c : '_');
             shown += ' ';
         }
-        DrawText("Word:", 60, 400, 22, (Color){200,200,220,255});
+        DrawText("Word:", 60, 400, 22, Color{200,200,220,255});
         DrawText(shown.c_str(), 60, 435, 36, RAYWHITE);
 
         std::string wrongStr = "Wrong: ";
         for (char c : wrong) { wrongStr += c; wrongStr += ' '; }
-        DrawText(wrongStr.c_str(), 60, 500, 22, (Color){230,180,180,255});
+        DrawText(wrongStr.c_str(), 60, 500, 22, Color{230,180,180,255});
 
-        DrawText(TextFormat("Lives: %d", wrongLeft), 60, 540, 22, (Color){200,200,220,255});
+        DrawText(TextFormat("Lives: %d", wrongLeft), 60, 540, 22, Color{200,200,220,255});
 
         DrawRightPanel("Hangman", score, highScore,
             { "Type A-Z to guess",
@@ -831,10 +869,10 @@ struct HangmanGame {
               "6 wrong guesses = lose" });
 
         if (!alive) {
-            DrawRectangle(0, 60, 650, SCREEN_H-60, (Color){0,0,0,120});
+            DrawRectangle(0, 60, 650, SCREEN_H-60, Color{0,0,0,120});
             DrawText("GAME OVER", 150, 310, 56, RAYWHITE);
-            DrawText(TextFormat("Correct word was: %s", word.c_str()), 140, 380, 26, (Color){240,210,120,255});
-            DrawText("Click Restart", 210, 430, 24, (Color){220,220,220,255});
+            DrawText(TextFormat("Correct word was: %s", word.c_str()), 140, 380, 26, Color{240,210,120,255});
+            DrawText("Click Restart", 210, 430, 24, Color{220,220,220,255});
         }
     }
 };
@@ -856,13 +894,13 @@ struct Game2048 {
         grid[pos.second][pos.first] = (GetRandomValue(0,9) == 0) ? 4 : 2;
     }
 
-    void Reset(AudioPack& a) {
+    void Reset(AudioPack& a, bool playSound = true) {
         Clear();
         score = 0;
         alive = true;
         SpawnTile();
         SpawnTile();
-        a.Start();
+        if (playSound) a.Start();
     }
 
     bool CanMove() const {
@@ -939,10 +977,10 @@ struct Game2048 {
         if (!alive) return;
 
         bool moved = false;
-        if (IsKeyPressed(KEY_LEFT) || IsKeyPressed(KEY_A)) moved = Move(-1,0);
-        if (IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_D)) moved = Move(1,0);
-        if (IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_W)) moved = Move(0,-1);
-        if (IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_S)) moved = Move(0,1);
+        if (IsKeyPressed(KEY_LEFT) || IsKeyPressed(KEY_A))       moved = Move(-1,0);
+        else if (IsKeyPressed(KEY_RIGHT) || IsKeyPressed(KEY_D)) moved = Move(1,0);
+        else if (IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_W))    moved = Move(0,-1);
+        else if (IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_S))  moved = Move(0,1);
 
         if (moved) {
             a.Tetris();
@@ -955,39 +993,39 @@ struct Game2048 {
 
     static Color TileColor(int val) {
         switch (val) {
-            case 0:    return (Color){35,35,45,255};
-            case 2:    return (Color){70,80,110,255};
-            case 4:    return (Color){80,110,160,255};
-            case 8:    return (Color){90,150,190,255};
-            case 16:   return (Color){100,180,160,255};
-            case 32:   return (Color){120,200,120,255};
-            case 64:   return (Color){170,210,90,255};
-            case 128:  return (Color){220,200,80,255};
-            case 256:  return (Color){240,170,70,255};
-            case 512:  return (Color){240,130,70,255};
-            case 1024: return (Color){230,90,80,255};
-            case 2048: return (Color){210,70,170,255};
-            default:   return (Color){180,180,210,255};
+            case 0:    return Color{35,35,45,255};
+            case 2:    return Color{70,80,110,255};
+            case 4:    return Color{80,110,160,255};
+            case 8:    return Color{90,150,190,255};
+            case 16:   return Color{100,180,160,255};
+            case 32:   return Color{120,200,120,255};
+            case 64:   return Color{170,210,90,255};
+            case 128:  return Color{220,200,80,255};
+            case 256:  return Color{240,170,70,255};
+            case 512:  return Color{240,130,70,255};
+            case 1024: return Color{230,90,80,255};
+            case 2048: return Color{210,70,170,255};
+            default:   return Color{180,180,210,255};
         }
     }
 
     static Color TileTextColor(Color tile) {
         int lum = (int)(0.299f * tile.r + 0.587f * tile.g + 0.114f * tile.b);
-        return (lum >= 140) ? (Color){20,20,25,255} : RAYWHITE;
+        return (lum >= 140) ? Color{20,20,25,255} : RAYWHITE;
     }
 
     void Draw(int highScore) const {
         DrawTopBar("2048", "Arrow keys / WASD");
         DrawInGameTopButtons(true, true, true);
 
-        DrawRectangle(0, 60, 650, SCREEN_H-60, (Color){14,14,18,255});
+        DrawRectangle(0, 60, 650, SCREEN_H-60, Color{14,14,18,255});
 
         const int CELL = 120;
         const int X0 = 80;
         const int Y0 = 120;
 
-        DrawRectangle(X0-10, Y0-10, N*CELL + 20, N*CELL + 20, (Color){80,80,100,255});
-        DrawRectangle(X0, Y0, N*CELL, N*CELL, (Color){20,20,26,255});
+        DrawRectangle(X0-10, Y0-10, N*CELL + 20, N*CELL + 20, Color{80,80,100,255});
+        DrawRectangle(X0, Y0, N*CELL, N*CELL, Color{20,20,26,255});
 
         for (int y=0;y<N;y++) for (int x=0;x<N;x++) {
             int v = grid[y][x];
@@ -996,7 +1034,7 @@ struct Game2048 {
 
             Color tile = TileColor(v);
             DrawRectangleRec(r, tile);
-            DrawRectangleLinesEx(r, 2, (Color){100,100,130,255});
+            DrawRectangleLinesEx(r, 2, Color{100,100,130,255});
 
             if (v != 0) {
                 const char* t = TextFormat("%d", v);
@@ -1007,17 +1045,15 @@ struct Game2048 {
             }
         }
 
-        int highToShow = alive ? highScore : -1;
-
-        DrawRightPanel("2048", score, highToShow,
+        DrawRightPanel("2048", score, highScore,
             { "Move: Arrow keys / WASD",
               "Merge same tiles",
               "No moves = Game Over" });
 
         if (!alive) {
-            DrawRectangle(0, 60, 650, SCREEN_H-60, (Color){0,0,0,120});
+            DrawRectangle(0, 60, 650, SCREEN_H-60, Color{0,0,0,120});
             DrawText("GAME OVER", 180, 330, 56, RAYWHITE);
-            DrawText("Click Restart", 215, 400, 26, (Color){220,220,220,255});
+            DrawText("Click Restart", 215, 400, 26, Color{220,220,220,255});
         }
     }
 };
@@ -1029,12 +1065,12 @@ static void DrawStatsScreen(const AllStats& st) {
     DrawText("Scores & High Scores", 60, 110, 34, RAYWHITE);
     int x = 60, y = 170;
 
-    DrawText("Game", x, y, 20, (Color){200,200,220,255});
-    DrawText("Last", x + 260, y, 20, (Color){200,200,220,255});
-    DrawText("High", x + 400, y, 20, (Color){200,200,220,255});
-    DrawText("Plays", x + 540, y, 20, (Color){200,200,220,255});
+    DrawText("Game", x, y, 20, Color{200,200,220,255});
+    DrawText("Last", x + 260, y, 20, Color{200,200,220,255});
+    DrawText("High", x + 400, y, 20, Color{200,200,220,255});
+    DrawText("Plays", x + 540, y, 20, Color{200,200,220,255});
     y += 20;
-    DrawRectangle(x, y, 650, 2, (Color){120,120,150,255});
+    DrawRectangle(x, y, 650, 2, Color{120,120,150,255});
     y += 20;
 
     auto row = [&](const char* name, const GameStats& g){
@@ -1057,21 +1093,22 @@ static void DrawStatsScreen(const AllStats& st) {
 int main() {
     SetConfigFlags(FLAG_VSYNC_HINT);
     InitWindow(SCREEN_W, SCREEN_H, "Gaming Hub");
+    SetExitKey(KEY_NULL);
     SetTargetFPS(60);
 
     AudioPack audio;
-    audio.TryLoad(); // ✅ sound works if files exist; otherwise silently disabled
+    audio.TryLoad(); // sound works if files exist; otherwise silently disabled
 
     AllStats stats;
     State state = State::MENU;
     State statsReturn = State::MENU;
 
-    SnakeGame  snake;   snake.Reset(audio);
-    PongGame   pong;    pong.ResetAll(audio);
-    TetrisGame tetris;  tetris.Reset(audio);
-    FlappyGame flappy;  flappy.Reset(audio);
-    HangmanGame hangman; hangman.Reset(audio);
-    Game2048   g2048;   g2048.Reset(audio);
+    SnakeGame  snake;   snake.Reset(audio, false);
+    PongGame   pong;    pong.ResetAll(audio, false);
+    TetrisGame tetris;  tetris.Reset(audio, false);
+    FlappyGame flappy;  flappy.Reset(audio, false);
+    HangmanGame hangman; hangman.Reset(audio, false);
+    Game2048   g2048;   g2048.Reset(audio, false);
 
     // Menu button style (per-button accent)
     auto MatrixButton = [&](Rectangle r, const char* txt, Color accent) -> bool {
@@ -1079,11 +1116,11 @@ int main() {
         bool hover = CheckCollisionPointRec(m, r);
 
         Color fill = hover
-            ? (Color){ (unsigned char)(accent.r/4), (unsigned char)(accent.g/4), (unsigned char)(accent.b/4), 255 }
-            : (Color){10, 26, 18, 255};
+            ? Color{ (unsigned char)(accent.r/4), (unsigned char)(accent.g/4), (unsigned char)(accent.b/4), 255 }
+            : Color{10, 26, 18, 255};
 
-        Color border = hover ? accent : (Color){55, 140, 90, 255};
-        Color textC  = hover ? (Color){240,240,240,255} : (Color){120, 255, 160, 255};
+        Color border = hover ? accent : Color{55, 140, 90, 255};
+        Color textC  = hover ? Color{240,240,240,255} : Color{120, 255, 160, 255};
 
         DrawRectangleRec(r, fill);
         DrawRectangleLinesEx(r, 2, border);
@@ -1109,7 +1146,7 @@ int main() {
             bool clicked = IsMouseButtonPressed(MOUSE_LEFT_BUTTON);
 
             bool clickRestart = clicked && CheckCollisionPointRec(m, BTN_RESTART);
-            bool clickPause   = clicked && CheckCollisionPointRec(m, BTN_PAUSE);
+            bool clickPause   = (clicked && CheckCollisionPointRec(m, BTN_PAUSE)) || IsKeyPressed(KEY_ESCAPE);
             bool clickMenu    = clicked && CheckCollisionPointRec(m, BTN_MENU);
 
             if (clickMenu) state = State::MENU;
@@ -1145,9 +1182,9 @@ int main() {
             if (!snake.alive) {
                 stats.RecordEnd(stats.snake, snake.score);
                 OverlayAction act = GameOverOverlay("Snake", snake.score);
-                if (act == OverlayAction::RESTART) snake.Reset(audio);
+                if (act == OverlayAction::RESTART) { stats.snake.plays++; snake.Reset(audio); }
                 else if (act == OverlayAction::MENU) state = State::MENU;
-                else if (act == OverlayAction::STATS) { statsReturn = State::SNAKE; state = State::STATS; }
+                else if (act == OverlayAction::STATS) { statsReturn = State::MENU; state = State::STATS; }
                 else if (act == OverlayAction::QUIT) break;
             }
         }
@@ -1160,9 +1197,9 @@ int main() {
                 stats.RecordEnd(stats.pong, scoreForStats);
 
                 OverlayAction act = GameOverOverlay(pong.WinnerText(), scoreForStats);
-                if (act == OverlayAction::RESTART) pong.ResetAll(audio);
+                if (act == OverlayAction::RESTART) { stats.pong.plays++; pong.ResetAll(audio); }
                 else if (act == OverlayAction::MENU) state = State::MENU;
-                else if (act == OverlayAction::STATS) { statsReturn = State::PONG; state = State::STATS; }
+                else if (act == OverlayAction::STATS) { statsReturn = State::MENU; state = State::STATS; }
                 else if (act == OverlayAction::QUIT) break;
             }
         }
@@ -1172,9 +1209,9 @@ int main() {
             if (!tetris.alive) {
                 stats.RecordEnd(stats.tetris, tetris.score);
                 OverlayAction act = GameOverOverlay("Tetris", tetris.score);
-                if (act == OverlayAction::RESTART) tetris.Reset(audio);
+                if (act == OverlayAction::RESTART) { stats.tetris.plays++; tetris.Reset(audio); }
                 else if (act == OverlayAction::MENU) state = State::MENU;
-                else if (act == OverlayAction::STATS) { statsReturn = State::TETRIS; state = State::STATS; }
+                else if (act == OverlayAction::STATS) { statsReturn = State::MENU; state = State::STATS; }
                 else if (act == OverlayAction::QUIT) break;
             }
         }
@@ -1184,9 +1221,9 @@ int main() {
             if (!flappy.alive) {
                 stats.RecordEnd(stats.flappy, flappy.score);
                 OverlayAction act = GameOverOverlay("Flappy", flappy.score);
-                if (act == OverlayAction::RESTART) flappy.Reset(audio);
+                if (act == OverlayAction::RESTART) { stats.flappy.plays++; flappy.Reset(audio); }
                 else if (act == OverlayAction::MENU) state = State::MENU;
-                else if (act == OverlayAction::STATS) { statsReturn = State::FLAPPY; state = State::STATS; }
+                else if (act == OverlayAction::STATS) { statsReturn = State::MENU; state = State::STATS; }
                 else if (act == OverlayAction::QUIT) break;
             }
         }
@@ -1196,9 +1233,9 @@ int main() {
             if (!hangman.alive) {
                 stats.RecordEnd(stats.hangman, hangman.score);
                 OverlayAction act = GameOverOverlay("Hangman", hangman.score);
-                if (act == OverlayAction::RESTART) hangman.Reset(audio);
+                if (act == OverlayAction::RESTART) { stats.hangman.plays++; hangman.Reset(audio); }
                 else if (act == OverlayAction::MENU) state = State::MENU;
-                else if (act == OverlayAction::STATS) { statsReturn = State::HANGMAN; state = State::STATS; }
+                else if (act == OverlayAction::STATS) { statsReturn = State::MENU; state = State::STATS; }
                 else if (act == OverlayAction::QUIT) break;
             }
         }
@@ -1208,9 +1245,9 @@ int main() {
             if (!g2048.alive) {
                 stats.RecordEnd(stats.g2048, g2048.score);
                 OverlayAction act = GameOverOverlay("2048", g2048.score);
-                if (act == OverlayAction::RESTART) g2048.Reset(audio);
+                if (act == OverlayAction::RESTART) { stats.g2048.plays++; g2048.Reset(audio); }
                 else if (act == OverlayAction::MENU) state = State::MENU;
-                else if (act == OverlayAction::STATS) { statsReturn = State::G2048; state = State::STATS; }
+                else if (act == OverlayAction::STATS) { statsReturn = State::MENU; state = State::STATS; }
                 else if (act == OverlayAction::QUIT) break;
             }
         }
@@ -1219,11 +1256,11 @@ int main() {
         BeginDrawing();
 
         if (state == State::MENU) {
-            ClearBackground((Color){5, 10, 7, 255});
+            ClearBackground(Color{5, 10, 7, 255});
 
-            DrawRectangle(0, 0, SCREEN_W, 135, (Color){8, 16, 11, 255});
-            DrawText("GAMING HUB", 340, 32, 50, (Color){120, 255, 160, 255});
-            DrawText("Click a game to start", 380, 95, 18, (Color){110, 200, 140, 255});
+            DrawRectangle(0, 0, SCREEN_W, 135, Color{8, 16, 11, 255});
+            DrawText("GAMING HUB", 340, 32, 50, Color{120, 255, 160, 255});
+            DrawText("Click a game to start", 380, 95, 18, Color{110, 200, 140, 255});
 
             const int cols = 2;
             const float btnW = 340;
@@ -1235,41 +1272,41 @@ int main() {
             float startX = (SCREEN_W - gridW) / 2.0f;
             float startY = 175;
 
-            if (MatrixButton({startX, startY + 0*(btnH+gapY), btnW, btnH}, "Snake", (Color){220, 38, 38, 255})) {
+            if (MatrixButton({startX, startY + 0*(btnH+gapY), btnW, btnH}, "Snake", Color{220, 38, 38, 255})) {
                 stats.snake.plays++; snake.Reset(audio); state = State::SNAKE;
             }
-            if (MatrixButton({startX + (btnW+gapX), startY + 0*(btnH+gapY), btnW, btnH}, "Pong", (Color){90,160,255,255})) {
+            if (MatrixButton({startX + (btnW+gapX), startY + 0*(btnH+gapY), btnW, btnH}, "Pong", Color{90,160,255,255})) {
                 stats.pong.plays++; pong.ResetAll(audio); state = State::PONG;
             }
 
-            if (MatrixButton({startX, startY + 1*(btnH+gapY), btnW, btnH}, "Tetris", (Color){200,80,220,255})) {
+            if (MatrixButton({startX, startY + 1*(btnH+gapY), btnW, btnH}, "Tetris", Color{200,80,220,255})) {
                 stats.tetris.plays++; tetris.Reset(audio); state = State::TETRIS;
             }
-            if (MatrixButton({startX + (btnW+gapX), startY + 1*(btnH+gapY), btnW, btnH}, "Flappy", (Color){240,210,80,255})) {
+            if (MatrixButton({startX + (btnW+gapX), startY + 1*(btnH+gapY), btnW, btnH}, "Flappy", Color{240,210,80,255})) {
                 stats.flappy.plays++; flappy.Reset(audio); state = State::FLAPPY;
             }
 
-            if (MatrixButton({startX, startY + 2*(btnH+gapY), btnW, btnH}, "Hangman", (Color){240,140,60,255})) {
+            if (MatrixButton({startX, startY + 2*(btnH+gapY), btnW, btnH}, "Hangman", Color{240,140,60,255})) {
                 stats.hangman.plays++; hangman.Reset(audio); state = State::HANGMAN;
             }
-            if (MatrixButton({startX + (btnW+gapX), startY + 2*(btnH+gapY), btnW, btnH}, "2048", (Color){230,90,80,255})) {
+            if (MatrixButton({startX + (btnW+gapX), startY + 2*(btnH+gapY), btnW, btnH}, "2048", Color{230,90,80,255})) {
                 stats.g2048.plays++; g2048.Reset(audio); state = State::G2048;
             }
 
-            if (MatrixButton({startX, startY + 3*(btnH+gapY), btnW, btnH}, "View Stats", (Color){80,220,220,255})) {
+            if (MatrixButton({startX, startY + 3*(btnH+gapY), btnW, btnH}, "View Stats", Color{80,220,220,255})) {
                 statsReturn = State::MENU; state = State::STATS;
             }
-            if (MatrixButton({startX + (btnW+gapX), startY + 3*(btnH+gapY), btnW, btnH}, "Quit", (Color){220, 38, 38, 255})) {
+            if (MatrixButton({startX + (btnW+gapX), startY + 3*(btnH+gapY), btnW, btnH}, "Quit", Color{220, 38, 38, 255})) {
                 EndDrawing();
                 break;
             }
 
             if (audio.enabled) {
-                DrawText("SOUND: ON", 20, SCREEN_H - 30, 18, (Color){120, 255, 160, 255});
+                DrawText("SOUND: ON", 20, SCREEN_H - 30, 18, Color{120, 255, 160, 255});
             }
         }
         else {
-            ClearBackground((Color){12,12,16,255});
+            ClearBackground(Color{12,12,16,255});
 
             if (state == State::SNAKE)        snake.Draw(stats.snake.high);
             else if (state == State::PONG)    pong.Draw(stats.pong.high);
@@ -1288,9 +1325,9 @@ int main() {
                 if (backToGameAllowed) {
                     if (Button(bBackGame, "Back to Game")) state = statsReturn;
                 } else {
-                    DrawRectangleRec(bBackGame, (Color){35,35,45,255});
-                    DrawRectangleLinesEx(bBackGame, 2, (Color){70,70,90,255});
-                    DrawText("Back to Game", (int)bBackGame.x + 70, (int)bBackGame.y + 16, 20, (Color){120,120,140,255});
+                    DrawRectangleRec(bBackGame, Color{35,35,45,255});
+                    DrawRectangleLinesEx(bBackGame, 2, Color{70,70,90,255});
+                    DrawText("Back to Game", (int)bBackGame.x + 70, (int)bBackGame.y + 16, 20, Color{120,120,140,255});
                 }
             }
         }
