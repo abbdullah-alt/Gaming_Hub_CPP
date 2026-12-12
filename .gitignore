@@ -1,0 +1,10 @@
+# Compiled binaries and object files
+*.exe
+*.o
+*.out
+obj/
+gaming_hub
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
